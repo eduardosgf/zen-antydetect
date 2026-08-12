@@ -83,6 +83,9 @@ export interface FingerprintSnapshot {
   maxTouchPoints: number
   webrtcLocalIp: string
   proxyIp: string
+  /** Diagnóstico: se a máscara foi aplicada no mundo main da página. */
+  maskApplied?: boolean
+  debugContext?: string
 }
 
 /** Canais de IPC expostos via contextBridge. */

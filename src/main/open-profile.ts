@@ -83,7 +83,11 @@ export async function openProfile(profileId: string): Promise<void> {
     webPreferences: {
       partition: `persist:zen-profile-${profile.id}`,
       preload: join(__dirname, '../preload/fingerprint.js'),
-      contextIsolation: true,
+      // contextIsolation desligado AQUI de propósito: a máscara precisa rodar no mesmo
+      // mundo da página para o site ler os valores falsos. nodeIntegration segue OFF,
+      // e a preload não expõe privilégios à página => risco baixo. A janela da UI
+      // continua com contextIsolation: true.
+      contextIsolation: false,
       nodeIntegration: false,
       webviewTag: false
     }

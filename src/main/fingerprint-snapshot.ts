@@ -16,6 +16,8 @@ const SNAPSHOT_SRC = `
   const out = {}
 
   out.userAgent = navigator.userAgent
+  out.maskApplied = !!(window.__zenMasked || (window.__zenProfile && window.__zenProfile.contextIsolationOff))
+  out.debugContext = window.__zenMasked ? 'main-world' : 'nao-aplicada'
   out.platform = navigator.platform
   out.language = navigator.language
   out.languages = navigator.languages
@@ -38,8 +40,13 @@ const SNAPSHOT_SRC = `
     g.fillText('Zen Antydetect fingerprint', 2, 15)
     g.fillStyle = 'rgba(102, 204, 0, 0.7)'
     g.fillText('ader'.repeat(300), 4, 40)
+    // Hash sobre o buffer de pixels (getImageData) — é o que fingerprint.js/site lê.
+    const data = g.getImageData(0, 0, 250, 40).data
     let h = 0x811c9dc5
-    for (const ch of c.toDataURL()) { h ^= ch.charCodeAt(0); h = Math.imul(h, 0x01000193) }
+    for (let i = 0; i < data.length; i += 4) {
+      let b = data[i] | (data[i+1] << 8) | (data[i+2] << 16)
+      h ^= b; h = Math.imul(h, 0x01000193)
+    }
     out.canvasHash = ('00000000' + (h >>> 0).toString(16)).slice(-8)
   } catch (e) { out.canvasHash = 'err:' + e.message }
 
@@ -54,7 +61,7 @@ const SNAPSHOT_SRC = `
       out.webglVendor = 'no-webgl'
       out.webglRenderer = 'no-webgl'
     }
-  } catch (e) { out.webglVendor = out.webglRenderer = 'err' }
+  } catch (e) { out.webglVendor = out.webglRenderer = 'err:' + e.message }
 
   // WebRTC IP de candidato local (informativo; política pode ocultar)
   out.webrtcLocalIp = await new Promise((resolve) => {

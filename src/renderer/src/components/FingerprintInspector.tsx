@@ -60,6 +60,12 @@ export function FingerprintInspector({
         {snap && (
           <>
             <div className="inspector-grid">
+              <Stat
+                label="Máscara aplicada?"
+                value={snap.maskApplied ? `SIM (${snap.debugContext})` : 'NÃO ✗'}
+                ok={snap.maskApplied}
+                warn={!snap.maskApplied}
+              />
               <Stat label="User-Agent" value={snap.userAgent} ok={eq(snap.userAgent, cfg.ua.userAgent)} />
               <Stat label="Platform" value={snap.platform} ok={eq(snap.platform, cfg.ua.platform)} />
               <Stat label="Idioma" value={snap.language} ok={eq(snap.language, cfg.locale.language)} />
