@@ -55,7 +55,6 @@ function applyMask(p: Profile): void {
     }
   }
 
-  patchDateTimezoneClone(TZ)
   Object.defineProperty(Date.prototype, 'getTimezoneOffset', {
     value: function () {
       return tzOffset(new Date())
@@ -77,16 +76,16 @@ function applyMask(p: Profile): void {
   }
 
   // Intl.supportedValuesOf('timeZone')
-  const origSupported = Intl.supportedValuesOf
+  const origSupported = Intl.supportedValuesOf as (k: string) => string[]
   Intl.supportedValuesOf = function (key: string) {
     const base = origSupported(key)
     if (key === 'timeZone') {
-      const set = new Set<string>(base as string[])
+      const set = new Set<string>(base)
       set.add(TZ)
       return [...set]
     }
     return base
-  }
+  } as unknown as typeof Intl.supportedValuesOf
 
   // ------------------------------------------------------------------- canvas
   const seed = cfg.canvas.noiseSeed || 1
@@ -119,21 +118,24 @@ function applyMask(p: Profile): void {
   applyGetImageData()
 
   // --------------------------------------------------------------------- webgl
+  const UNMASKED_VENDOR = 0x9245
+  const UNMASKED_RENDERER = 0x9246
   const patchWebgl = (proto: object, vendor: string, renderer: string): void => {
-    const gl = proto as WebGLRenderingContext
-    const origP = gl.getParameter
-    gl.getParameter = function (name: number) {
-      if (name === gl.UNMASKED_VENDOR_WEBGL || name === 0x9245) return vendor
-      if (name === gl.UNMASKED_RENDERER_WEBGL || name === 0x9246) return renderer
-      return (origP as (...a: unknown[]) => unknown).apply(this, [name] as never)
+    const gl = proto as unknown as {
+      getParameter: (name: number) => unknown
+      getExtension: (name: string) => unknown
     }
-    const origE = gl.getExtension
+    const origP = gl.getParameter.bind(gl)
+    gl.getParameter = function (name: number) {
+      if (name === UNMASKED_VENDOR) return vendor
+      if (name === UNMASKED_RENDERER) return renderer
+      return origP(name)
+    }
+    const origE = gl.getExtension.bind(gl)
     gl.getExtension = function (name: string) {
-      const r = (origE as (...a: unknown[]) => unknown).apply(this, [name] as never)
-      if (name === 'WEBGL_debug_renderer_info') {
-        return (
-          r ?? ({ UNMASKED_VENDOR_WEBGL: 0x9245, UNMASKED_RENDERER_WEBGL: 0x9246 } as never)
-        )
+      const r = origE(name)
+      if (name === 'WEBGL_debug_renderer_info' && !r) {
+        return { UNMASKED_VENDOR_WEBGL: UNMASKED_VENDOR, UNMASKED_RENDERER_WEBGL: UNMASKED_RENDERER }
       }
       return r
     }

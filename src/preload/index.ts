@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { Profile, ZenApi } from '@shared/types'
+import type { ZenApi } from '@shared/types'
 
 const api: ZenApi = {
   profiles: {
@@ -18,7 +18,7 @@ const api: ZenApi = {
     snapshot: (profileId) => ipcRenderer.invoke('zen:fingerprint:snapshot', profileId)
   },
   onProfilesChanged: (cb) => {
-    const handler = (_e: Electron.IpcRendererEvent, list: Profile[]) => cb(list)
+    const handler = () => cb()
     ipcRenderer.on('zen:profiles:changed', handler)
     return () => ipcRenderer.removeListener('zen:profiles:changed', handler)
   }

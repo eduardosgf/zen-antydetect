@@ -33,6 +33,15 @@ export interface FingerprintConfig {
   webrtcPolicy: 'disable_non_proxied_udp' | 'force_proxy'
 }
 
+export type PresetKind = 'windows-chrome' | 'macos-safari' | 'linux-chrome'
+
+export interface ProfileCreateInput {
+  name: string
+  color?: string
+  preset: PresetKind
+  startUrl?: string
+}
+
 export interface ProxyConfig {
   scheme: 'http' | 'socks5'
   host: string
@@ -96,14 +105,14 @@ export interface ZenApi {
   profiles: {
     list(): Promise<Profile[]>
     get(id: string): Promise<Profile | undefined>
-    create(data: Profile): Promise<Profile>
+    create(data: ProfileCreateInput): Promise<Profile>
     update(id: string, patch: Partial<Profile>): Promise<Profile>
     remove(id: string): Promise<void>
     open(id: string): Promise<void>
     close(id: string): Promise<void>
   }
   presets: {
-    build(kind: 'windows-chrome' | 'macos-safari' | 'linux-chrome'): Promise<FingerprintConfig>
+    build(kind: PresetKind): Promise<FingerprintConfig>
   }
   fingerprint: {
     snapshot(profileId: string): Promise<FingerprintSnapshot | undefined>

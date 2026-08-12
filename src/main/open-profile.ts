@@ -21,7 +21,7 @@ async function configureSession(profile: Profile): Promise<Session> {
   const ses = session.fromPartition(`persist:zen-profile-${profile.id}`)
 
   // User-Agent
-  ses.setUserAgent(profile.fingerprint.ua.userAgent, profile.fingerprint.ua.userAgent)
+  ses.setUserAgent(profile.fingerprint.ua.userAgent)
 
   // Accept-Language a nível de header (o que o servidor realmente vê)
   ses.webRequest.onBeforeSendHeaders(
@@ -92,10 +92,7 @@ export async function openProfile(profileId: string): Promise<void> {
   activeProfiles.set(win.webContents.id, profile)
   profileWindows.set(win.webContents.id, win)
 
-  win.webContents.setUserAgent(
-    profile.fingerprint.ua.userAgent,
-    profile.fingerprint.ua.userAgent
-  )
+  win.webContents.setUserAgent(profile.fingerprint.ua.userAgent)
 
   win.on('ready-to-show', () => win.show())
   win.on('closed', () => {

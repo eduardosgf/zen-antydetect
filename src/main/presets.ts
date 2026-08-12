@@ -1,6 +1,6 @@
-import type { FingerprintConfig } from '@shared/types'
+import type { FingerprintConfig, PresetKind } from '@shared/types'
 
-export type PresetKind = 'windows-chrome' | 'macos-safari' | 'linux-chrome'
+export type { PresetKind }
 
 interface PresetBase {
   ua: string
@@ -63,8 +63,6 @@ const BASES: Record<PresetKind, PresetBase> = {
       'ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00004A59), OpenGL 4.5)'
   }
 }
-
-export const PRESET_KINDS = Object.keys(BASES) as PresetKind[]
 
 export function buildPreset(
   kind: PresetKind,
