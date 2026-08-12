@@ -38,6 +38,13 @@ function createMainWindow(): void {
   }
 }
 
+// WebRTC: esconde IP local mesmo sem proxy. Definitivo por sessão do processo
+// (a política é global); via proxy por perfil faz o tráfego real sair pelo proxy.
+app.commandLine.appendSwitch(
+  'force-webrtc-ip-handling-policy',
+  'disable_non_proxied_udp'
+)
+
 app.whenReady().then(() => {
   registerIpc()
   registerProfileConfigIpc()
